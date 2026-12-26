@@ -20,6 +20,20 @@ shopt -s nullglob
 
 BUILDDIR=$(pwd)
 
+# Update each submodule once per run.  A second update would check out the
+# commit recorded by the parent and discard patches applied earlier.
+checked_out=()
+checkout_submodule() {
+    local parent="$1" name="$2" path
+    for path in "${checked_out[@]-}"; do
+        [[ "${path}" == "${parent}/${name}" ]] && return 0
+    done
+
+    echo "Checking out ${name} in ${parent}"
+    git -C "${parent}" submodule update --init --progress --depth 1 "${name}"
+    checked_out+=("${parent}/${name}")
+}
+
 for patchesdir in "${BUILDDIR}/../packages/common/patches" "$@"; do
     [[ -d "${patchesdir}" ]] || continue
     # git -C runs from the tree being patched, so the patches need naming by an
@@ -45,9 +59,7 @@ for patchesdir in "${BUILDDIR}/../packages/common/patches" "$@"; do
         srcdir="${BUILDDIR}"
         for (( i = 0; i < ${#parts[@]}; i++ )); do
             if (( i > 0 )); then
-                echo "Checking out ${parts[i]} in ${srcdir}"
-                git -C "${srcdir}" \
-                    submodule update --init --progress --depth 1 "${parts[i]}"
+                checkout_submodule "${srcdir}" "${parts[i]}"
             fi
             srcdir="${srcdir}/${parts[i]}"
         done
