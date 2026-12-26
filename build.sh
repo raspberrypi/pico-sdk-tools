@@ -119,7 +119,7 @@ install_prerequisites() {
             arch -"$(uname -m)" "$brew" install gawk gnu-sed make gmp mpfr libmpc isl zlib expat texinfo flock --quiet
             ;;
         windows)
-            pacman -S --noconfirm --needed autoconf automake base-devel expat git libtool texinfo pactoys patchutils pkg-config jq
+            pacman -S --noconfirm --needed autoconf automake base-devel bison expat flex git libtool texinfo pactoys patchutils pkg-config jq
             # pacboy adds MINGW_PACKAGE_PREFIX to package names suffixed with :p
             pacboy -S --noconfirm --needed cmake:p ninja:p toolchain:p libusb:p hidapi:p libslirp:p libarchive:p
             ;;

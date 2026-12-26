@@ -193,27 +193,13 @@ jobs:
 
       - name: Extract build (zip)
         if: runner.os == 'Windows' || runner.os == 'macOS'
-        shell: bash # Windows only has unzip in bash shell
-        run: |
-          unzip -o pico-sdk-tools*.zip
-          ls
-          unzip -o picotool*.zip
-          ls
-          unzip -o openocd*.zip || true
-          ls
-          unzip -o riscv-toolchain*.zip || true
-          ls
+        run: 7z x -y "*.zip"
       - name: Extract build (tar.gz)
         if: runner.os == 'Linux'
         run: |
-          tar -xvf pico-sdk-tools*.tar.gz
-          ls
-          tar -xvf picotool*.tar.gz
-          ls
-          tar -xvf openocd*.tar.gz || true
-          ls
-          tar -xvf riscv-toolchain*.tar.gz || true
-          ls
+          for archive in *.tar.gz; do
+            tar -xf "$archive"
+          done
 
       - name: Checkout Pico SDK
         uses: actions/checkout@v7
